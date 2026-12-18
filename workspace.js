@@ -186,7 +186,7 @@
     $('mode-intro').textContent = paper
       ? 'Use the full slide 1 TXT to inspect archived decisions and compare model predictions.'
       : 'Use the model to screen a compatible HDI slide.';
-    $('process-title').textContent = paper ? 'Paper reference' : 'Automatic screening';
+    $('process-title').textContent = paper ? 'Archived review' : 'Automatic screening';
     $('mode-detail').textContent = paper
       ? 'The software verifies every block of the TXT, then matches archived decisions by feature ID and m/z. Model scores are shown for comparison.'
       : 'The model assigns decisions from spatial descriptors calculated for this slide.';
@@ -299,7 +299,7 @@
     state.study.audit.steps = Object.values(job.steps).map(({ type, ...step }) => step);
     for (const row of phaseRows) setPhase(row, 'done');
     const paper = message.meta.decisionMode === 'paper_reference';
-    setProcessStatus(paper ? 'Slide verified. Paper reference decisions loaded.' : 'Calculation complete.');
+    setProcessStatus(paper ? 'Slide verified. Archived decisions loaded.' : 'Calculation complete.');
     $('use-auto').hidden = true;
     $('start-spatial').textContent = 'Run again';
     $('view-spatial').hidden = false;
@@ -357,7 +357,7 @@
   function updateScreeningSummary(study) {
     const { meta } = study;
     const paper = meta.decisionMode === 'paper_reference';
-    $('screening-title').textContent = paper ? 'Paper reference' : 'Automatic screening';
+    $('screening-title').textContent = paper ? 'Screening results' : 'Automatic screening';
     $('spatial-source').textContent = (paper ? 'Verified slide · ' : '') + meta.source.name + ' · ' + meta.samples + ' commercial sample wells' +
       (study.manualCount ? ' · manual edits ' + number.format(study.manualCount) + ' features' : '') +
       (meta.counts.retain ? '' : ' · no retained features on this slide');
@@ -527,7 +527,7 @@
     $('group-result').hidden = true;
     $('continue-export').hidden = true;
     $('grouping-subtitle').textContent = file?.name ||
-      (run.study.meta.decisionMode === 'paper_reference' ? 'Paper reference · ' : 'Automatic model · ') +
+      (run.study.meta.decisionMode === 'paper_reference' ? 'Archived review · ' : 'Automatic model · ') +
       number.format(run.study.meta.samples) + ' commercial samples × ' +
       number.format(run.study.meta.counts.retain) + ' retained features from this run';
     for (const row of groupPhases) setPhase(row, 'waiting', '');
@@ -647,7 +647,7 @@
   function showExport() {
     const run = state.run;
     if (!run?.result) return;
-    $('export-summary').textContent = (run.study ? (run.study.meta.decisionMode === 'paper_reference' ? 'Paper reference · ' : 'Automatic model · ') : '') + number.format(run.matrix.samples.length) + ' samples · ' +
+    $('export-summary').textContent = (run.study ? (run.study.meta.decisionMode === 'paper_reference' ? 'Archived review · ' : 'Automatic model · ') : '') + number.format(run.matrix.samples.length) + ' samples · ' +
       number.format(run.result.outputCount) + ' representative features';
     $('export-spatial').hidden = !run.study;
     if (!run.packing) $('export-status').textContent = '';

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111e33">
-  <title>MSI-Simpler · Reference and comparison</title>
+  <title>MSI-Simpler</title>
   <link rel="icon" href="app-icon.svg">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="workspace.css">
@@ -15,15 +15,15 @@
   <script defer src="ml-output.js"></script>
   <script defer src="isotope-core.js"></script>
   <script defer src="matrix-xlsx.js"></script>
-  <script defer src="review-view.js"></script>
-  <script defer src="workspace.js"></script>
+  <script defer src="review-view.js?v=1.0.1"></script>
+  <script defer src="workspace.js?v=1.0.1"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="frame topbar-inner">
       <button class="brand" id="home-brand" type="button" aria-label="MSI-Simpler home">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span>MSI-Simpler</span><span class="edition">Paper Reference</span>
+        <span>MSI-Simpler</span>
       </button>
       <div class="header-actions">
         <button id="change-data" class="text-button" type="button" hidden>Change data</button>
@@ -50,7 +50,7 @@
               <button id="choose-hdi" class="button primary" type="button">Import TXT</button>
               <div class="mode-box">
                 <div class="mode-select" role="radiogroup" aria-label="TXT decision mode" aria-describedby="mode-intro">
-                  <label><input id="mode-paper" type="radio" name="screen-mode" value="paper_reference" checked> Paper reference</label>
+                  <label><input id="mode-paper" type="radio" name="screen-mode" value="paper_reference" checked> Archived review</label>
                   <label><input id="mode-auto" type="radio" name="screen-mode" value="automatic_model"> Automatic model</label>
                 </div>
                 <p id="mode-intro" aria-live="polite"></p>
@@ -113,7 +113,7 @@
 
     <section id="process-view" hidden aria-labelledby="process-title">
       <div class="stage-header">
-        <div><h1 id="process-title" tabindex="-1">Paper reference</h1><p id="process-source"></p></div>
+        <div><h1 id="process-title" tabindex="-1">Archived review</h1><p id="process-source"></p></div>
         <div class="button-row">
           <button id="start-spatial" class="button primary" type="button">Start</button>
           <button id="cancel-spatial" class="button secondary" type="button" hidden>Cancel</button>
@@ -372,7 +372,7 @@
       <section id="help-workflow" aria-labelledby="help-workflow-title">
         <h3 id="help-workflow-title">Start from an HDI numeric TXT</h3>
         <ol>
-          <li><strong>Paper reference</strong> starts when you import <code>20241016_HXZQS 1-39 last_CLMC.txt</code>. The software verifies the complete file and plate template, then matches the archived decisions by feature ID and m/z. It opens the results automatically. Select <strong>Model comparison</strong> to review all disagreements with the classifier. Model only and Paper only filter by which workflow retained the feature. These comparisons use the archived and predicted labels before manual edits.</li>
+          <li><strong>Archived review</strong> starts when you import <code>20241016_HXZQS 1-39 last_CLMC.txt</code>. The software verifies the complete file and plate template, then matches the archived decisions by feature ID and m/z. It opens the results automatically. Select <strong>Model comparison</strong> to review all disagreements with the classifier. Model only and Paper only filter by which workflow retained the feature. These comparisons use the archived and predicted labels before manual edits.</li>
           <li>For another compatible slide, choose <strong>Automatic model</strong> before importing. Check the template and click Start, then View results.</li>
           <li>Search the results by m/z or feature ID. With the feature list focused, use ↑ / ↓ to move between features; with the radial curve focused, use ← / → to read bin values. Adjust decision changes a single feature or restores the original decision for the selected mode.</li>
           <li>Continue to isotope grouping uses the retained features. Exports identify the mode, final action, model prediction, any applicable reference label and manual edits.</li>
@@ -384,7 +384,7 @@
         <p>After the run you can download a ZIP or the representative-peak CSV. The run record inside the ZIP lists the data source and calculation parameters.</p>
       </section>
       <section id="help-ml" aria-labelledby="help-ml-title" hidden>
-        <h3 id="help-ml-title">Paper reference decisions</h3>
+        <h3 id="help-ml-title">Archived screening decisions</h3>
         <p>These are the archived labels from rule-guided spatial review of the 38 sample wells on slide 1, including well 26. The images, responses and model scores are computed from the imported TXT. Reference results uses the archived decisions. Model comparison shows the model predictions and scores together with the original decisions. Both views export the complete screening record. The full-slide comparison includes training features and cannot estimate held-out accuracy.</p>
         <h3>Spatial descriptors</h3>
         <p>Responses are binned every <span data-method-value="binWidth"></span> from the well centre. Each well first averages its valid pixels; the 38 commercial wells are then averaged with equal weight. The reference blank is the one with the lower centre mean; ties are broken by the whole-well mean.</p>
@@ -402,6 +402,6 @@
       </section>
     </div>
   </dialog>
-  <footer class="frame app-footer"><span>MSI-Simpler 1.0 · Paper Reference</span><span>Analysis runs in your browser</span></footer>
+  <footer class="frame app-footer"><span>MSI-Simpler 1.0</span><span>Analysis runs in your browser</span></footer>
 </body>
 </html>

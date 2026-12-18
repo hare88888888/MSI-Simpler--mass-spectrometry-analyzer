@@ -12,17 +12,19 @@ MSI-Simpler reads a numerical HDI pixel export, computes radial intensity profil
 
 ## How to read the screening results
 
-| Slide 1 | Paper reference | Automatic model |
+| Slide 1 | Archived review | Automatic model |
 |---|---:|---:|
 | Retained | 2,398 | 2,424 |
 | Excluded | 7,602 | 7,576 |
 | Single-slide representatives | 2,325 | 2,351 |
 
-**Paper reference** is the default for the archived example. It verifies the complete TXT against 828 block digests, checks the template and label files, and matches the archived rule-guided decisions by feature ID and m/z. Pixel responses, radial profiles and model scores are computed from the imported file. The reference decisions determine the initial selection in this mode.
+**Archived review** is the default for the first slide. The Windows v1.0.0 package calls this mode **Paper reference**. It verifies the complete TXT against 828 block digests, checks the template and label files, and matches the archived rule-guided decisions by feature ID and m/z. Pixel responses, radial profiles and model scores are computed from the imported file. The reference decisions determine the initial selection in this mode.
 
 **Automatic model** uses 15 spatial descriptors and a histogram gradient boosting classifier with a retention threshold of 0.50. Select this mode for another compatible slide before importing the TXT, check the template and click **Start**.
 
 **Model comparison** shows 40 differences between the archived decisions and the model. The model alone retained 33 features and the reference alone retained seven. The full-slide comparison includes training features. The separate held-out assessment used 2,004 features from this slide. Manual changes and original decisions are recorded in the screening export.
+
+The screenshots show the slide under its local filename, "20251016_HXZQS 1-39 last_CLMC.txt". The file distributed with v1.0.0 has the prefix 20241016. Both copies have the same SHA-256 digest listed below.
 
 [Reference view](Paper_reference.png) · [Example disagreement](F962_comparison.png)
 

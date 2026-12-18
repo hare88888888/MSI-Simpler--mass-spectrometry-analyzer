@@ -59,8 +59,12 @@
   }
 
   function drawMap(canvas, grid, order, pixels, cap, regions) {
-    canvas.width = grid.width;
-    canvas.height = grid.height;
+    const dpi = window.devicePixelRatio || 1;
+    const displayWidth = canvas.clientWidth || grid.width * 2;
+    const limit = Math.floor(8192 / Math.max(grid.width, grid.height));
+    const factor = dpi >= 3 ? Math.max(1, Math.min(12, limit, Math.round(displayWidth * dpi / grid.width))) : 1;
+    canvas.width = grid.width * factor;
+    canvas.height = grid.height * factor;
     const context = canvas.getContext('2d');
     const image = context.createImageData(grid.width, grid.height);
     for (let row = 0; row < pixels.length; row++) {
@@ -73,7 +77,18 @@
       image.data[index + 2] = rgb[2];
       image.data[index + 3] = 255;
     }
-    context.putImageData(image, 0, 0);
+    if (factor === 1) {
+      context.putImageData(image, 0, 0);
+    } else {
+      // Preserve the measured pixel grid. Only the well outlines are drawn at print resolution.
+      const nativeMap = document.createElement('canvas');
+      nativeMap.width = grid.width;
+      nativeMap.height = grid.height;
+      nativeMap.getContext('2d').putImageData(image, 0, 0);
+      context.imageSmoothingEnabled = false;
+      context.scale(factor, factor);
+      context.drawImage(nativeMap, 0, 0);
+    }
     if (!regions) return;
     for (const p of grid.positions) {
       context.beginPath();
@@ -339,7 +354,8 @@
       const paper = this.data.meta.decisionMode === 'paper_reference';
       const threshold = this.data.meta.model.threshold;
       const score = Math.abs(record.score - threshold) < 0.0001 ? record.score.toPrecision(8) : record.score.toFixed(4);
-      $('peak-label').textContent = manual ? 'Manual' : paper ? 'Paper reference' : 'Automatic';
+      $('peak-label').hidden = paper && !manual;
+      $('peak-label').textContent = manual ? 'Manual' : paper ? '' : 'Automatic';
       const showModel = !paper || this.comparison;
       $('peak-model-row').hidden = paper ? !this.comparison : !manual;
       $('peak-score-row').hidden = !showModel;
@@ -483,7 +499,7 @@
       const canvas = $('radial-curve');
       const width = canvas.clientWidth, height = canvas.clientHeight;
       if (!width || !height) return;
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = Math.min(window.devicePixelRatio || 1, 5);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
       const ctx = canvas.getContext('2d');
