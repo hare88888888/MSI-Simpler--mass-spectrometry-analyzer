@@ -1,153 +1,407 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mass Spectrometry Imaging Analysis System</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111e33">
+  <title>MSI-Simpler · Reference and comparison</title>
+  <link rel="icon" href="app-icon.svg">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="workspace.css">
+  <script defer src="jszip.min.js"></script>
+  <script defer src="radial-curve.js"></script>
+  <script defer src="spatial.js"></script>
+  <script defer src="ml-descriptors.js"></script>
+  <script defer src="ml-output.js"></script>
+  <script defer src="isotope-core.js"></script>
+  <script defer src="matrix-xlsx.js"></script>
+  <script defer src="review-view.js"></script>
+  <script defer src="workspace.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Mass Spectrometry Imaging Analysis System</h1>
-        </header>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <button class="brand" id="home-brand" type="button" aria-label="MSI-Simpler home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span>MSI-Simpler</span><span class="edition">Paper Reference</span>
+      </button>
+      <div class="header-actions">
+        <button id="change-data" class="text-button" type="button" hidden>Change data</button>
+        <button id="open-help" class="help-button" type="button" aria-haspopup="dialog"><span class="help-glyph" aria-hidden="true">?</span> Help</button>
+      </div>
+    </div>
+  </header>
 
-        <main>
-            <!-- 左侧控制面板 -->
-            <div class="control-panel">
-                <!-- Data Import -->
-                <section class="section">
-                    <h2>Data Import</h2>
-                    <div class="upload-area">
-                        <input type="file" id="image-upload" accept=".tif,.tiff,.png,.jpg,.jpeg,.gif,.bmp" multiple>
-                        <label for="image-upload" class="upload-btn">
-                            <span class="icon">📁</span>      
-                            <span>Upload Mass Spectrometry Images (TIF/PNG/JPG)</span>   
-                        </label>
-                        <div id="upload-progress" class="progress-bar">
-                            <div class="progress-fill"></div> 
-                        </div>
-                        <div id="upload-status" class="status"></div>
-                    </div>
-                </section>
-
-                <!-- Color Bar Management -->
-                <section class="section">
-                    <h2>Color Bar Management</h2>
-                    <div class="color-bar-controls">
-                        <div class="form-group">
-                            <label for="intensity-min">Minimum Intensity</label>
-                            <input type="number" id="intensity-min" value="0" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label for="intensity-max">Maximum Intensity</label>
-                            <input type="number" id="intensity-max" value="353515" min="0">
-                        </div>
-                        <div class="color-bar-preview">       
-                            <img id="color-bar" class="color-bar" src="HotMetal2.jpg" alt="Color Reference Bar">
-                        </div>
-                        <div class="button-group">
-                            <button id="save-color-scheme">Save Scheme</button>
-                            <button id="load-color-scheme">Load Scheme</button>
-                            <button id="upload-color-bar">Import Color Bar</button>
-                        </div>
-                        <input type="file" id="color-bar-file" accept="image/*" style="display: none;">
-                    </div>
-                </section>
-
-                <!-- Image Navigation -->
-                <section class="section" id="image-navigation" style="display: none;">
-                    <h2>Image Navigation</h2>
-                    <div class="image-nav-controls">
-                        <button id="prev-image">Previous</button>
-                        <span id="image-counter">1 / 1</span>
-                        <button id="next-image">Next</button>
-                    </div>
-                    <div id="current-image-name" class="image-name"></div>
-                </section>
-
-                <!-- Analysis Controls -->
-                <section class="section">
-                    <h2>Analysis Controls</h2>
-                    <div class="analysis-controls">
-                        <button id="auto-analyze">Auto Analyze</button>
-                        <div class="manual-selection-group">
-                            <button id="manual-selection">Manual Selection</button>
-                            <select id="selection-shape">
-                                <option value="rectangle">Rectangle</option>
-                                <option value="circle">Circle</option>
-                                <option value="ellipse">Ellipse</option>
-                            </select>
-                        </div>
-                        <button id="calculate-intensity">Calculate Intensity</button>
-                        <button id="generate-summary">Generate Summary Table</button>
-                        <button id="auto-generate-summary" class="auto-generate-btn">Auto Generate Summary Table</button>
-                        <button id="export-results">Export CSV</button>
-                        <button id="export-excel">Export Excel</button>
-                        <button id="clear-all" class="clear-btn">Clear All</button>
-                    </div>
-                </section>
-
+  <main class="frame">
+    <input id="hdi-input" type="file" accept=".txt" hidden>
+    <input id="matrix-input" type="file" accept=".csv,.tsv,.txt,.xlsx" hidden>
+    <div id="launch-error" class="notice error" hidden>Use the <a href="https://hare88888888.github.io/MSI-Simpler--mass-spectrometry-analyzer/">hosted application</a> or run this folder through a local HTTP server.</div>
+    <section id="home-view" class="home-view" aria-labelledby="home-title">
+      <div class="intake-layout">
+        <div class="intake-main">
+          <h1 id="home-title" tabindex="-1">Import data</h1>
+          <p class="web-intro">Screen ion features using 44-well radial profiles, compare reference labels with model predictions, or group isotopes from a single slide.</p>
+          <div class="import-options">
+            <article id="hdi-drop" class="import-option primary-option">
+              <span class="file-icon" aria-hidden="true"><i></i></span>
+              <div class="import-copy">
+                <h2>HDI pixel-intensity export</h2>
+              </div>
+              <button id="choose-hdi" class="button primary" type="button">Import TXT</button>
+              <div class="mode-box">
+                <div class="mode-select" role="radiogroup" aria-label="TXT decision mode" aria-describedby="mode-intro">
+                  <label><input id="mode-paper" type="radio" name="screen-mode" value="paper_reference" checked> Paper reference</label>
+                  <label><input id="mode-auto" type="radio" name="screen-mode" value="automatic_model"> Automatic model</label>
+                </div>
+                <p id="mode-intro" aria-live="polite"></p>
+                <a class="web-link" href="https://github.com/hare88888888/MSI-Simpler--mass-spectrometry-analyzer/releases" target="_blank" rel="noopener">Full TXT and Windows package ↗</a>
+              </div>
+            </article>
+            <article id="matrix-drop" class="import-option">
+              <span class="file-icon matrix-icon" aria-hidden="true"><i></i></span>
+              <div class="import-copy">
+                <h2>Single-slide response matrix</h2>
+                <p>CSV / TSV / XLSX</p>
+              </div>
+              <button id="import-matrix" class="button secondary" type="button">Import matrix</button>
+              <div class="web-example">
+                <button id="try-example" type="button" class="web-link">Try isotope grouping</button>
+                <span>38 samples · 2,398 features</span>
+                <a href="response_matrix_slide1_paper_2398.csv" class="web-link" download>Download CSV</a>
+              </div>
+            </article>
+          </div>
+          <nav class="web-links" aria-label="Software links">
+            <a href="https://github.com/hare88888888/MSI-Simpler--mass-spectrometry-analyzer" target="_blank" rel="noopener">Source and methods ↗</a>
+            <a href="Paper_reference.png" target="_blank" rel="noopener">Reference results</a>
+            <a href="F962_comparison.png" target="_blank" rel="noopener">Model comparison</a>
+            <a href="legacy.html">Legacy image ROI tool</a>
+          </nav>
+          <p id="home-status" class="hint" role="status"></p>
+        </div>
+        <aside class="plate-panel" aria-labelledby="plate-title">
+          <div>
+            <h2 id="plate-title">Default plate template</h2>
+            <p class="plate-geometry">3 mm wells · 4 mm pitch</p>
+          </div>
+          <div class="plate-drawing" aria-hidden="true">
+            <div class="plate-grid">
+              <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well reference"></i>
+              <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well reference"></i>
+              <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well reference"></i>
+              <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i><i class="well blank"></i><i class="well blank"></i><i class="well reference"></i>
             </div>
+          </div>
+          <ul class="plate-key">
+            <li><i class="well" aria-hidden="true"></i>Commercial samples <strong>38</strong></li>
+            <li><i class="well reference" aria-hidden="true"></i>Reference wells <strong>4</strong></li>
+            <li><i class="well blank" aria-hidden="true"></i>No sample <strong>2</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
 
-            <!-- Right Side: Image Display and Results -->
-            <div class="display-area">
-                <!-- Image Display Area -->
-                <div class="image-container">
-                    <canvas id="image-canvas"></canvas>
-                    <div id="intensity-labels"></div>
-                </div>
-
-                <!-- Results Display Area -->
-                <div class="results-table">
-                    <h2>Analysis Results</h2>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Region</th>
-                                <th>Total Intensity</th>
-                                <th>Valid Pixels</th>
-                                <th>Average Intensity</th>
-                            </tr>
-                        </thead>
-                        <tbody id="results-body">
-                            <!-- Results will be dynamically populated by JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Summary Table Area -->
-                <div class="summary-table" style="display: none;">
-                    <h2>Image Data Summary Analysis Results</h2>
-                    <div class="summary-controls">
-                        <button id="sort-regions">Sort Regions</button>
-                        <button id="export-summary-csv">Export Summary CSV</button>
-                        <button id="export-summary-excel">Export Summary Excel</button>
-                    </div>
-                    <div class="table-container">
-                        <table id="summary-table">
-                            <thead>
-                                <tr id="summary-table-header">
-                                    <!-- Header will be dynamically populated by JavaScript -->
-                                </tr>
-                            </thead>
-                            <tbody id="summary-table-body">
-                                <!-- Summary data will be dynamically populated by JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-        </main>
-
-        <footer>
-            <p>© 2024 Mass Spectrometry Imaging Analysis System</p>
-        </footer>
+    <div id="flow-nav" class="flow-nav" hidden>
+      <nav class="steps" aria-label="Workflow steps">
+        <button type="button" data-view="home"><b>1</b><span>Import</span></button>
+        <button type="button" data-view="process"><b>2</b><span>Compute</span></button>
+        <button type="button" data-view="screening"><b>1</b><span>Results</span></button>
+        <button type="button" data-view="grouping"><b>2</b><span>Isotope grouping</span></button>
+        <button type="button" data-view="export"><b>3</b><span>Export</span></button>
+      </nav>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tiff.js@1.0.0/tiff.min.js"></script>
-    <script src="script.js"></script>
+    <section id="process-view" hidden aria-labelledby="process-title">
+      <div class="stage-header">
+        <div><h1 id="process-title" tabindex="-1">Paper reference</h1><p id="process-source"></p></div>
+        <div class="button-row">
+          <button id="start-spatial" class="button primary" type="button">Start</button>
+          <button id="cancel-spatial" class="button secondary" type="button" hidden>Cancel</button>
+          <button id="view-spatial" class="button primary" type="button" hidden>View results <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="analysis-layout">
+        <section class="process-card" aria-labelledby="progress-title">
+          <h2 id="progress-title">Progress</h2>
+          <ol id="spatial-phases" class="processing-list" aria-label="Screening steps">
+            <li data-phase="setup"><div><strong>Validate header, plate and model</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="read"><div><strong id="read-title">Read pixels and spatial statistics</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="describe"><div><strong>Compute spatial descriptors</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="images"><div><strong>Prepare measured ion images</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li class="ml-phase" data-phase="classify"><div><strong id="classify-title">Classify and build response matrix</strong><small></small></div><span class="phase-state">Waiting</span></li>
+          </ol>
+          <p id="spatial-status" class="hint" role="status"></p>
+          <button type="button" class="text-button" id="use-auto" hidden>Switch to automatic model</button>
+          <progress id="spatial-progress" aria-label="Current screening step" hidden></progress>
+        </section>
+
+        <section id="spatial-method" class="method-card" aria-labelledby="spatial-method-title">
+          <div class="method-heading">
+            <h2 id="spatial-method-title">Screening parameters</h2>
+            <button type="button" class="text-button" data-help-open="ml" aria-haspopup="dialog">Method</button>
+          </div>
+          <p id="mode-detail"></p>
+          <div class="template-row">
+            <div>
+              <strong id="template-summary">Slide 1 · 44-well template</strong>
+              <p id="template-counts">38 commercial (incl. 26) · 4 reference · 2 blank</p>
+            </div>
+            <button id="choose-template" class="button secondary" type="button">Change template</button>
+            <input id="template-input" type="file" accept=".json" hidden>
+          </div>
+          <dl class="parameter-list">
+            <div><dt>Classifier</dt><dd>Histogram gradient boosting</dd></div>
+            <div><dt>Model input</dt><dd>15 spatial descriptors</dd></div>
+            <div><dt>Radial bin</dt><dd data-method-value="binWidth"></dd></div>
+            <div><dt>Reference blank</dt><dd>Blank with lower centre response</dd></div>
+            <div><dt>Retention rule</dt><dd id="rule-value"></dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section id="screening-view" hidden aria-labelledby="screening-title">
+      <div class="stage-header">
+        <div>
+          <h1 id="screening-title" tabindex="-1">Screening results</h1>
+          <p id="spatial-source"></p>
+        </div>
+        <div class="button-row">
+          <button id="download-spatial" class="button secondary" type="button">Export this screening</button>
+          <button id="continue-group" class="button primary" type="button">Continue to isotope grouping <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="result-switch" id="result-switch" hidden>
+        <div class="result-options" role="group" aria-label="Screening view">
+          <button type="button" id="view-reference" aria-pressed="true">Reference results</button>
+          <button type="button" id="view-comparison" aria-pressed="false">Model comparison</button>
+        </div>
+        <p id="view-context" aria-live="polite"></p>
+      </div>
+      <p id="screen-status" class="screen-status" role="status"></p>
+      <div class="review-layout">
+        <aside class="peak-panel" aria-labelledby="peak-list-heading">
+          <div class="peak-tools">
+            <h2 id="peak-list-heading">Ion features</h2>
+            <label class="visually-hidden" for="peak-search">Search by m/z or feature ID</label>
+            <input id="peak-search" class="search" type="search" placeholder="m/z or feature ID">
+            <div id="peak-filters" class="filter-row" aria-label="Filter status"></div>
+            <p id="peak-keyboard" class="visually-hidden">Use the up and down arrows to move through the feature list.</p>
+          </div>
+          <div id="peak-list" class="peak-list" aria-label="Ion feature list" aria-describedby="peak-keyboard" tabindex="0"></div>
+          <div class="peak-paging">
+            <button id="peak-prev" class="small-button" type="button" aria-label="Previous page of features">←</button>
+            <span id="peak-position" aria-live="polite"></span>
+            <button id="peak-next" class="small-button" type="button" aria-label="Next page of features">→</button>
+          </div>
+        </aside>
+
+        <div class="peak-inspector">
+          <div id="peak-empty" class="empty-state" hidden><h2>No ion features found</h2><button id="clear-filters" type="button" class="button secondary">Clear filters</button></div>
+          <article id="peak-detail" aria-labelledby="peak-title">
+            <div class="signal-column">
+              <section class="map-box" aria-label="Measured ion image">
+                <div id="map-controls" class="map-toolbar">
+                  <div class="map-title">
+                    <p id="peak-id"></p>
+                    <h2 id="peak-title"></h2>
+                  </div>
+                  <label class="check-label"><input id="show-regions" type="checkbox" checked> Show wells</label>
+                </div>
+                <div id="map-stage" class="map-stage">
+                  <div id="map-picture" class="map-picture" hidden>
+                    <canvas id="ion-map" role="img"></canvas>
+                  </div>
+                  <div id="map-message" class="map-message" role="status" hidden>
+                    <span id="map-message-text"></span>
+                    <button id="map-retry" class="text-button" type="button" hidden>Retry</button>
+                  </div>
+                </div>
+                <div id="map-scale" class="map-scale" hidden>
+                  <span>0</span><span class="legend-ramp"></span><span id="map-upper"></span>
+                  <span class="muted">Square-root scale · P99 of positive pixels</span>
+                </div>
+              </section>
+              <section class="curve-box" aria-labelledby="curve-title">
+                <div class="curve-heading">
+                  <h3 id="curve-title">Radial response</h3>
+                  <label class="check-label"><input id="show-other-blank" type="checkbox"> Show the other blank</label>
+                </div>
+                <div id="curve-legend" class="curve-legend"></div>
+                <div class="curve-wrap">
+                  <canvas id="radial-curve" role="img" tabindex="0" aria-label="Radial response of the sample mean and the reference blank" aria-describedby="curve-keyboard"></canvas>
+                  <div id="curve-tooltip" class="curve-tooltip" hidden></div>
+                  <p id="curve-keyboard" class="visually-hidden">Use the left and right arrows to read bin values; press Escape to close.</p>
+                  <p id="curve-readout" class="visually-hidden" role="status"></p>
+                </div>
+              </section>
+            </div>
+            <aside class="decision-panel" aria-labelledby="decision-title">
+              <div class="decision-section">
+                <h3 id="decision-title">Decision</h3>
+                <div class="decision">
+                  <strong id="peak-action" class="decision-status"></strong>
+                  <span id="peak-label"></span>
+                </div>
+                <dl id="peak-reason" class="decision-facts">
+                  <div id="peak-paper-row" hidden><dt>Paper decision</dt><dd id="peak-paper-action"></dd></div>
+                  <div id="peak-model-row" hidden><dt>Model decision</dt><dd id="peak-model-action"></dd></div>
+                  <div id="peak-score-row"><dt>Model score</dt><dd id="peak-score"></dd></div>
+                  <div id="peak-threshold-row"><dt>Model threshold</dt><dd id="peak-threshold"></dd></div>
+                </dl>
+                <details id="peak-reference" hidden>
+                  <summary id="peak-criterion"></summary>
+                  <p id="peak-original-reason" lang="en"></p>
+                </details>
+                <p id="peak-missing" class="hint" hidden></p>
+                <button id="edit-decision" class="button secondary" type="button" aria-controls="peak-edit-panel" aria-expanded="false">Adjust decision</button>
+                <div id="peak-edit-panel" class="peak-edit-panel" role="group" aria-label="Manual decision for this feature" hidden>
+                  <button id="peak-keep" class="button secondary" type="button">Set retain</button>
+                  <button id="peak-exclude" class="button secondary" type="button">Set exclude</button>
+                  <button id="peak-restore" class="text-button" type="button" hidden>Restore model decision</button>
+                </div>
+              </div>
+              <section class="peak-evidence" aria-labelledby="peak-metrics-title">
+                <h3 id="peak-metrics-title">Spatial response</h3>
+                <dl id="peak-metrics" class="metric-grid"></dl>
+                <button id="export-profile" type="button" class="button secondary">Download radial profile</button>
+              </section>
+            </aside>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="grouping-view" hidden aria-labelledby="grouping-title">
+      <div class="stage-header">
+        <div><h1 id="grouping-title" tabindex="-1">Single-slide isotope grouping</h1><p id="grouping-subtitle"></p></div>
+        <button id="continue-export" class="button primary" type="button" hidden>Save results <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="analysis-layout isotope-layout">
+        <section id="run-panel" class="run-panel" aria-labelledby="run-title">
+          <h2 id="run-title">Grouping progress</h2>
+          <ol id="group-phases" class="processing-list" aria-label="Grouping steps">
+            <li data-phase="input"><div><strong>Read the slide response matrix</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="mass"><div><strong>Search candidate pairs</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="correlation"><div><strong>Compute response correlation</strong><small></small></div><span class="phase-state">Waiting</span></li>
+            <li data-phase="merge"><div><strong>Check mass steps and select representatives</strong><small></small></div><span class="phase-state">Waiting</span></li>
+          </ol>
+          <p id="run-status" class="hint" role="status"></p>
+          <progress id="run-progress" aria-label="Grouping progress" hidden></progress>
+          <div class="button-row">
+            <button id="start-group" class="button primary" type="button">Start grouping</button>
+            <button id="cancel-run" class="button secondary" type="button" hidden>Cancel</button>
+            <button id="retry-own" class="button secondary" type="button" hidden>Choose another matrix</button>
+          </div>
+        </section>
+
+        <section id="isotope-method" class="method-card" aria-labelledby="isotope-method-title">
+          <div class="method-heading">
+            <h2 id="isotope-method-title">Grouping parameters</h2>
+            <button type="button" class="text-button" data-help-open="isotope" aria-haspopup="dialog">Method</button>
+          </div>
+          <dl class="parameter-list">
+            <div><dt>Isotope relation</dt><dd>¹³C M+1 · charge <span data-method-value="charges"></span></dd></div>
+            <div><dt>Mass tolerance</dt><dd data-method-value="ppm"></dd></div>
+            <div><dt>Within-slide correlation</dt><dd><span data-method-value="pearson"></span> · <span data-method-value="spearman"></span></dd></div>
+            <div><dt>Representative</dt><dd>Lowest measured m/z in group</dd></div>
+          </dl>
+          <a class="method-link" href="isotope.html" target="_blank" rel="noopener">Advanced options</a>
+        </section>
+      </div>
+      <div id="group-result" hidden>
+        <div class="group-numbers" aria-label="Isotope grouping summary">
+          <div><span>Input features</span><strong id="group-input"></strong></div>
+          <div class="representative"><span>Representatives</span><strong id="group-output"></strong></div>
+          <div><span>Grouped columns</span><strong id="group-removed"></strong></div>
+          <div><span>Samples</span><strong id="group-samples"></strong></div>
+        </div>
+        <p id="group-warning" class="notice" hidden></p>
+        <div class="table-panel">
+          <div class="table-header"><div><h2>Isotope groups</h2><p id="group-table-count"></p></div>
+            <label class="visually-hidden" for="group-search">Find a group by feature ID or m/z</label>
+            <input id="group-search" class="search" type="search" placeholder="Feature ID or m/z">
+          </div>
+          <div class="table-scroll" role="region" aria-label="Isotope group table" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Representative</th><th scope="col">Grouped columns</th><th scope="col">Charge</th><th scope="col">Lowest Pearson / Spearman</th></tr></thead>
+              <tbody id="group-rows"></tbody>
+            </table>
+          </div>
+          <div class="table-paging">
+            <button id="group-prev" class="small-button" type="button" aria-label="Previous page of groups">←</button>
+            <span id="group-page"></span>
+            <button id="group-next" class="small-button" type="button" aria-label="Next page of groups">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="export-view" hidden aria-labelledby="export-title">
+      <div class="stage-header">
+        <div><h1 id="export-title" tabindex="-1">Save results</h1><p id="export-summary"></p></div>
+      </div>
+      <div class="export-card">
+        <h2>Result package</h2>
+        <ul class="file-list">
+          <li><span>Representative response matrix</span><small>CSV</small></li>
+          <li><span>Isotope groups and candidate pairs</span><small>CSV</small></li>
+          <li><span>Run record</span><small>JSON</small></li>
+          <li id="export-spatial" hidden><span>Screening details, descriptors and run record</span><small>CSV and JSON</small></li>
+        </ul>
+        <div class="button-row">
+          <button id="download-zip" class="button primary" type="button">Download result package (ZIP)</button>
+          <button id="download-matrix" class="button secondary" type="button">Download representative CSV</button>
+        </div>
+        <p id="export-status" class="hint" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-header">
+      <h2 id="help-title">Help</h2>
+      <form method="dialog"><button class="small-button" aria-label="Close help">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <nav class="help-topics" aria-label="Help topics">
+        <button type="button" data-help-topic="workflow" aria-controls="help-workflow" aria-pressed="true">Workflow</button>
+        <button type="button" data-help-topic="ml" aria-controls="help-ml" aria-pressed="false">Model</button>
+        <button type="button" data-help-topic="isotope" aria-controls="help-isotope" aria-pressed="false">Isotope grouping</button>
+      </nav>
+      <section id="help-workflow" aria-labelledby="help-workflow-title">
+        <h3 id="help-workflow-title">Start from an HDI numeric TXT</h3>
+        <ol>
+          <li><strong>Paper reference</strong> starts when you import <code>20241016_HXZQS 1-39 last_CLMC.txt</code>. The software verifies the complete file and plate template, then matches the archived decisions by feature ID and m/z. It opens the results automatically. Select <strong>Model comparison</strong> to review all disagreements with the classifier. Model only and Paper only filter by which workflow retained the feature. These comparisons use the archived and predicted labels before manual edits.</li>
+          <li>For another compatible slide, choose <strong>Automatic model</strong> before importing. Check the template and click Start, then View results.</li>
+          <li>Search the results by m/z or feature ID. With the feature list focused, use ↑ / ↓ to move between features; with the radial curve focused, use ← / → to read bin values. Adjust decision changes a single feature or restores the original decision for the selected mode.</li>
+          <li>Continue to isotope grouping uses the retained features. Exports identify the mode, final action, model prediction, any applicable reference label and manual edits.</li>
+        </ol>
+        <p>Ion images use a square-root colour scale; the upper limit for each feature is the 99th percentile of positive pixels.</p>
+        <p class="help-note">Use a normal Edge or Chrome window. Full per-peak images for slide 1 need about 4.5 GB of local browser storage.</p>
+        <h3>Start from a single-slide response matrix</h3>
+        <p>Import CSV, TSV or XLSX to go directly to isotope grouping. Each row is one sample; at least 3 samples are required. Feature columns look like <code>F4_mz_403.1387</code>. XLSX reads the first worksheet. Choose Try isotope grouping for the first-slide example. The example uses the paper reference set. The Windows package also includes the automatic selection. Neither matrix import performs spatial screening.</p>
+        <p>After the run you can download a ZIP or the representative-peak CSV. The run record inside the ZIP lists the data source and calculation parameters.</p>
+      </section>
+      <section id="help-ml" aria-labelledby="help-ml-title" hidden>
+        <h3 id="help-ml-title">Paper reference decisions</h3>
+        <p>These are the archived labels from rule-guided spatial review of the 38 sample wells on slide 1, including well 26. The images, responses and model scores are computed from the imported TXT. Reference results uses the archived decisions. Model comparison shows the model predictions and scores together with the original decisions. Both views export the complete screening record. The full-slide comparison includes training features and cannot estimate held-out accuracy.</p>
+        <h3>Spatial descriptors</h3>
+        <p>Responses are binned every <span data-method-value="binWidth"></span> from the well centre. Each well first averages its valid pixels; the 38 commercial wells are then averaged with equal weight. The reference blank is the one with the lower centre mean; ties are broken by the whole-well mean.</p>
+        <p>Centre 0–0.48 mm, core 0–1.08 mm, outer 1.68–1.92 mm, far background at least 2.16 mm from the nearest well centre. Each feature yields 10 response log-ratios, 1 within-core separation and 4 positive-pixel fractions.</p>
+        <h3>Automatic decision</h3>
+        <p>The histogram gradient boosting model fills missing descriptors with training-set medians. A retention score ≥ 0.50 retains the feature; below 0.50 excludes it. The retention score is an uncalibrated model output.</p>
+        <h3>Held-out test on slide 1</h3>
+        <p>The model was trained on 7,996 development features and agreed with the reference labels of the held-out set from the same slide in <strong>99.20% (1,988 / 2,004)</strong>. Sample-related features wrongly excluded: 7 / 486; background features wrongly retained: 9 / 1,518.</p>
+      </section>
+      <section id="help-isotope" aria-labelledby="help-isotope-title" hidden>
+        <h3 id="help-isotope-title">Single-slide isotope grouping</h3>
+        <p>Candidate ¹³C M+1 pairs are searched at <span data-method-value="massStep"></span> with charge <span data-method-value="charges"></span> and a mass tolerance of <span data-method-value="ppm"></span>. A pair must also meet <span data-method-value="pearson"></span> and <span data-method-value="spearman"></span> across the samples of this slide.</p>
+        <p>When the mass step is consistent within a group, the feature with the lowest measured m/z provides the representative column from its original responses. Features with conflicting steps are reported separately. Correlations in the result table are the lowest values among accepted pairs in the group.</p>
+        <p>Spearman uses average ranks for tied responses. Advanced options accept verified M+2 supplementary relations. Grouping gives putative isotope relations; structural confirmation requires MS/MS or other evidence. Model validation re-groups within each training fold.</p>
+      </section>
+    </div>
+  </dialog>
+  <footer class="frame app-footer"><span>MSI-Simpler 1.0 · Paper Reference</span><span>Analysis runs in your browser</span></footer>
 </body>
 </html>
